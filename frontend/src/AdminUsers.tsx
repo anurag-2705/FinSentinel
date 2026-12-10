@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
+
 import {
   getAdminUsers,
   assignUserRole,
@@ -12,17 +14,50 @@ const AVAILABLE_ROLES = ["CUSTOMER", "FRAUD_ANALYST", "ADMIN"];
 
 function formatDate(value: string | null) {
   if (!value) return "Never";
+
   return new Date(value).toLocaleString();
+}
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "response" in error
+  ) {
+    const response = error.response;
+
+    if (
+      typeof response === "object" &&
+      response !== null &&
+      "data" in response
+    ) {
+      const data = response.data;
+
+      if (
+        typeof data === "object" &&
+        data !== null &&
+        "message" in data &&
+        typeof data.message === "string"
+      ) {
+        return data.message;
+      }
+    }
+  }
+
+  return fallback;
 }
 
 function statusColor(status: string) {
   switch (status) {
     case "ACTIVE":
       return { color: "#4ade80", background: "#22c55e1c" };
+
     case "SUSPENDED":
       return { color: "#f87171", background: "#ef44441c" };
+
     case "PENDING_VERIFICATION":
       return { color: "#fbbf24", background: "#f59e0b1c" };
+
     default:
       return { color: "#94a3b8", background: "#94a3b81c" };
   }
@@ -30,33 +65,66 @@ function statusColor(status: string) {
 
 export default function AdminUsers() {
   const [users, setUsers] = useState<AdminUser[]>([]);
-  const [loading, setLoading] = useState(true);
+ const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
-  const [roleSelections, setRoleSelections] = useState<Record<string, string>>({});
+  const [roleSelections, setRoleSelections] = useState<
+    Record<string, string>
+  >({});
 
+  // Load users manually, including retry and refresh.
   async function loadUsers() {
     try {
       setLoading(true);
       setError("");
+
       const data = await getAdminUsers();
+
       setUsers(data);
-    } catch (err: any) {
-      console.error(err);
-      setError(err?.response?.data?.message || "Unable to load users.");
+    } catch (err: unknown) {
+      console.error("Failed to load users:", err);
+      setError(getErrorMessage(err, "Unable to load users."));
     } finally {
       setLoading(false);
     }
   }
 
+  // Initial loading.
   useEffect(() => {
-    loadUsers();
+    let cancelled = false;
+
+    async function fetchUsers() {
+      try {
+        const data = await getAdminUsers();
+
+        if (!cancelled) {
+          setUsers(data);
+          setError("");
+        }
+      } catch (err: unknown) {
+        if (!cancelled) {
+          console.error("Failed to load users:", err);
+          setError(getErrorMessage(err, "Unable to load users."));
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void fetchUsers();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
+  // Search and filter users.
   const filteredUsers = useMemo(() => {
     return users.filter((user) => {
       const searchable = [
@@ -70,8 +138,10 @@ export default function AdminUsers() {
         .toLowerCase();
 
       const matchesSearch = searchable.includes(search.toLowerCase());
+
       const matchesStatus =
         statusFilter === "ALL" || user.status === statusFilter;
+
       const matchesRole =
         roleFilter === "ALL" || user.roles.includes(roleFilter);
 
@@ -79,12 +149,20 @@ export default function AdminUsers() {
     });
   }, [users, search, statusFilter, roleFilter]);
 
-  const activeCount = users.filter((u) => u.status === "ACTIVE").length;
-  const suspendedCount = users.filter((u) => u.status === "SUSPENDED").length;
-  const pendingCount = users.filter(
-    (u) => u.status === "PENDING_VERIFICATION"
+  // User statistics.
+  const activeCount = users.filter(
+    (user) => user.status === "ACTIVE"
   ).length;
 
+  const suspendedCount = users.filter(
+    (user) => user.status === "SUSPENDED"
+  ).length;
+
+  const pendingCount = users.filter(
+    (user) => user.status === "PENDING_VERIFICATION"
+  ).length;
+
+  // Assign a role.
   async function handleAssignRole(user: AdminUser) {
     const role = roleSelections[user.id];
 
@@ -101,44 +179,64 @@ export default function AdminUsers() {
     try {
       setActionLoading(user.id);
       setNotice("");
+
       const updated = await assignUserRole(user.id, role);
+
       setUsers((current) =>
         current.map((item) => (item.id === user.id ? updated : item))
       );
+
+      setRoleSelections((current) => ({
+        ...current,
+        [user.id]: "",
+      }));
+
       setNotice(`${role} assigned successfully.`);
-    } catch (err: any) {
-      setNotice(
-        err?.response?.data?.message || "Failed to assign role."
-      );
+    } catch (err: unknown) {
+      console.error("Failed to assign role:", err);
+      setNotice(getErrorMessage(err, "Failed to assign role."));
     } finally {
       setActionLoading(null);
     }
   }
 
+  // Remove a role.
   async function handleRemoveRole(user: AdminUser, role: string) {
-    if (!window.confirm(`Remove ${role} from ${user.email}?`)) return;
+    const confirmed = window.confirm(
+      `Remove ${role} from ${user.email}?`
+    );
+
+    if (!confirmed) return;
 
     try {
       setActionLoading(user.id);
       setNotice("");
+
       const updated = await removeUserRole(user.id, role);
+
       setUsers((current) =>
         current.map((item) => (item.id === user.id ? updated : item))
       );
+
       setNotice(`${role} removed successfully.`);
-    } catch (err: any) {
-      setNotice(err?.response?.data?.message || "Failed to remove role.");
+    } catch (err: unknown) {
+      console.error("Failed to remove role:", err);
+      setNotice(getErrorMessage(err, "Failed to remove role."));
     } finally {
       setActionLoading(null);
     }
   }
 
+  // Suspend or reactivate an account.
   async function handleStatusChange(user: AdminUser) {
     const isSuspended = user.status === "SUSPENDED";
     const action = isSuspended ? "reactivate" : "suspend";
 
-    if (!window.confirm(`${action.toUpperCase()} account ${user.email}?`))
-      return;
+    const confirmed = window.confirm(
+      `${action.toUpperCase()} account ${user.email}?`
+    );
+
+    if (!confirmed) return;
 
     try {
       setActionLoading(user.id);
@@ -153,22 +251,24 @@ export default function AdminUsers() {
       );
 
       setNotice(`Account ${action}d successfully.`);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      console.error(`Failed to ${action} account:`, err);
       setNotice(
-        err?.response?.data?.message || `Failed to ${action} account.`
+        getErrorMessage(err, `Failed to ${action} account.`)
       );
     } finally {
       setActionLoading(null);
     }
   }
 
-  const cardStyle: React.CSSProperties = {
+  const cardStyle: CSSProperties = {
     background: "linear-gradient(145deg, #152236, #111c2d)",
     border: "1px solid #26364b",
     borderRadius: "11px",
     padding: "19px",
   };
 
+  // Loading state.
   if (loading) {
     return (
       <div className="dashboard-content">
@@ -179,11 +279,13 @@ export default function AdminUsers() {
     );
   }
 
+  // Error state.
   if (error) {
     return (
       <div className="dashboard-content">
         <div className="panel" style={{ padding: 30 }}>
           <p style={{ color: "#f87171" }}>{error}</p>
+
           <button className="secondary-button" onClick={loadUsers}>
             Retry
           </button>
@@ -199,28 +301,59 @@ export default function AdminUsers() {
           <h2>User Management</h2>
           <p>Manage accounts, permissions and account access.</p>
         </div>
+
         <button className="secondary-button" onClick={loadUsers}>
           Refresh Users
         </button>
       </div>
 
+      {/* Statistics */}
       <div className="stats-grid">
         {[
-          { label: "Total Users", value: users.length, color: "#60a5fa" },
-          { label: "Active Users", value: activeCount, color: "#4ade80" },
-          { label: "Suspended", value: suspendedCount, color: "#f87171" },
-          { label: "Pending Verification", value: pendingCount, color: "#fbbf24" },
+          {
+            label: "Total Users",
+            value: users.length,
+            color: "#60a5fa",
+          },
+          {
+            label: "Active Users",
+            value: activeCount,
+            color: "#4ade80",
+          },
+          {
+            label: "Suspended",
+            value: suspendedCount,
+            color: "#f87171",
+          },
+          {
+            label: "Pending Verification",
+            value: pendingCount,
+            color: "#fbbf24",
+          },
         ].map((stat) => (
           <div key={stat.label} style={cardStyle}>
-            <div style={{ color: "#9aa9bd", fontSize: 12 }}>{stat.label}</div>
-            <h3 style={{ color: stat.color, fontSize: 28, margin: "14px 0 0" }}>
+            <div style={{ color: "#9aa9bd", fontSize: 12 }}>
+              {stat.label}
+            </div>
+
+            <h3
+              style={{
+                color: stat.color,
+                fontSize: 28,
+                margin: "14px 0 0",
+              }}
+            >
               {stat.value}
             </h3>
           </div>
         ))}
       </div>
 
-      <div className="panel" style={{ marginTop: 20, overflow: "hidden" }}>
+      {/* User management table */}
+      <div
+        className="panel"
+        style={{ marginTop: 20, overflow: "hidden" }}
+      >
         <div className="alerts-header">
           <div className="panel-header">
             <div>
@@ -230,34 +363,38 @@ export default function AdminUsers() {
           </div>
         </div>
 
+        {/* Search and filters */}
         <div className="table-toolbar">
           <div className="table-search">
             <input
               type="text"
               placeholder="Search name, email, phone or ID..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
             />
           </div>
 
           <select
             className="filter-select"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(event) => setStatusFilter(event.target.value)}
           >
             <option value="ALL">All statuses</option>
             <option value="ACTIVE">Active</option>
             <option value="SUSPENDED">Suspended</option>
-            <option value="PENDING_VERIFICATION">Pending verification</option>
+            <option value="PENDING_VERIFICATION">
+              Pending verification
+            </option>
             <option value="LOCKED">Locked</option>
           </select>
 
           <select
             className="filter-select"
             value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
+            onChange={(event) => setRoleFilter(event.target.value)}
           >
             <option value="ALL">All roles</option>
+
             {AVAILABLE_ROLES.map((role) => (
               <option key={role} value={role}>
                 {role}
@@ -266,6 +403,7 @@ export default function AdminUsers() {
           </select>
         </div>
 
+        {/* Action notification */}
         {notice && (
           <div
             style={{
@@ -299,16 +437,35 @@ export default function AdminUsers() {
             <tbody>
               {filteredUsers.map((user) => (
                 <tr key={user.id}>
+                  {/* User details */}
                   <td>
-                    <div style={{ color: "#e2e8f0", fontWeight: 650 }}>
+                    <div
+                      style={{
+                        color: "#e2e8f0",
+                        fontWeight: 650,
+                      }}
+                    >
                       {user.firstName} {user.lastName}
                     </div>
-                    <div style={{ color: "#8bbcff", marginTop: 5 }}>
+
+                    <div
+                      style={{
+                        color: "#8bbcff",
+                        marginTop: 5,
+                      }}
+                    >
                       {user.email}
                     </div>
-                    <div style={{ color: "#8190a5", marginTop: 4 }}>
+
+                    <div
+                      style={{
+                        color: "#8190a5",
+                        marginTop: 4,
+                      }}
+                    >
                       {user.phoneNumber || "No phone"}
                     </div>
+
                     <div
                       style={{
                         color: "#64748b",
@@ -323,6 +480,7 @@ export default function AdminUsers() {
                     </div>
                   </td>
 
+                  {/* Account status */}
                   <td>
                     <span
                       className="status-badge"
@@ -332,24 +490,31 @@ export default function AdminUsers() {
                     </span>
                   </td>
 
+                  {/* Verification status */}
                   <td>
                     <div
                       style={{
-                        color: user.emailVerified ? "#4ade80" : "#fbbf24",
+                        color: user.emailVerified
+                          ? "#4ade80"
+                          : "#fbbf24",
                         marginBottom: 6,
                       }}
                     >
-                      Email {user.emailVerified ? "?" : "?"}
+                      Email {user.emailVerified ? "✓" : "✗"}
                     </div>
+
                     <div
                       style={{
-                        color: user.phoneVerified ? "#4ade80" : "#fbbf24",
+                        color: user.phoneVerified
+                          ? "#4ade80"
+                          : "#fbbf24",
                       }}
                     >
-                      Phone {user.phoneVerified ? "?" : "?"}
+                      Phone {user.phoneVerified ? "✓" : "✗"}
                     </div>
                   </td>
 
+                  {/* Role management */}
                   <td>
                     <div
                       style={{
@@ -380,6 +545,7 @@ export default function AdminUsers() {
                           >
                             {role}
                           </span>
+
                           <button
                             title={`Remove ${role}`}
                             disabled={actionLoading === user.id}
@@ -399,19 +565,27 @@ export default function AdminUsers() {
                       ))}
                     </div>
 
-                    <div style={{ display: "flex", gap: 5, marginTop: 10 }}>
+                    {/* Add role */}
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: 5,
+                        marginTop: 10,
+                      }}
+                    >
                       <select
                         className="filter-select"
                         style={{ maxWidth: 125 }}
                         value={roleSelections[user.id] || ""}
-                        onChange={(e) =>
+                        onChange={(event) =>
                           setRoleSelections((current) => ({
                             ...current,
-                            [user.id]: e.target.value,
+                            [user.id]: event.target.value,
                           }))
                         }
                       >
                         <option value="">Add role...</option>
+
                         {AVAILABLE_ROLES.filter(
                           (role) => !user.roles.includes(role)
                         ).map((role) => (
@@ -432,25 +606,38 @@ export default function AdminUsers() {
                     </div>
                   </td>
 
+                  {/* Login and security */}
                   <td>
                     <div>{formatDate(user.lastLoginAt)}</div>
+
                     <div
                       style={{
-                        color: user.failedLoginAttempts > 0 ? "#fbbf24" : "#8190a5",
+                        color:
+                          user.failedLoginAttempts > 0
+                            ? "#fbbf24"
+                            : "#8190a5",
                         marginTop: 6,
                       }}
                     >
                       Failed attempts: {user.failedLoginAttempts}
                     </div>
+
                     {user.lockedUntil && (
-                      <div style={{ color: "#f87171", marginTop: 5 }}>
+                      <div
+                        style={{
+                          color: "#f87171",
+                          marginTop: 5,
+                        }}
+                      >
                         Locked until: {formatDate(user.lockedUntil)}
                       </div>
                     )}
                   </td>
 
+                  {/* Registration date */}
                   <td>{formatDate(user.createdAt)}</td>
 
+                  {/* Account actions */}
                   <td>
                     <button
                       disabled={actionLoading === user.id}
@@ -477,8 +664,8 @@ export default function AdminUsers() {
                       {actionLoading === user.id
                         ? "Processing..."
                         : user.status === "SUSPENDED"
-                        ? "Reactivate"
-                        : "Suspend"}
+                          ? "Reactivate"
+                          : "Suspend"}
                     </button>
                   </td>
                 </tr>

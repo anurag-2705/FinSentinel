@@ -1,16 +1,20 @@
 package com.finsentinel.security;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -18,6 +22,9 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @Value("${app.cors.allowed-origins:http://localhost:5173}")
+    private String allowedOrigins;
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
@@ -31,15 +38,17 @@ public class SecurityConfig {
             .cors(cors ->
                 cors.configurationSource(corsConfigurationSource())
             )
-
             .csrf(csrf -> csrf.disable())
-
+            .exceptionHandling(exception -> exception
+                .authenticationEntryPoint(
+                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)
+                )
+            )
             .sessionManagement(session ->
                 session.sessionCreationPolicy(
                     SessionCreationPolicy.STATELESS
                 )
             )
-
             .authorizeHttpRequests(auth -> auth
 
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
@@ -58,41 +67,32 @@ public class SecurityConfig {
                     "/actuator/health"
                 ).permitAll()
 
-                // Admin User Management
                 .requestMatchers("/api/v1/admin/**")
                     .hasRole("ADMIN")
 
-                // Accounts
                 .requestMatchers("/api/v1/accounts/**")
                     .authenticated()
 
-                // Transactions
                 .requestMatchers("/api/v1/transactions/**")
                     .authenticated()
 
-                // Beneficiaries
                 .requestMatchers("/api/v1/beneficiaries/**")
                     .authenticated()
 
-                // Fraud Management
                 .requestMatchers("/api/v1/fraud/**")
                     .hasAnyRole("FRAUD_ANALYST", "ADMIN")
 
-                // ML Service
                 .requestMatchers("/api/v1/ml/**")
                     .hasAnyRole("FRAUD_ANALYST", "ADMIN")
 
                 .anyRequest().denyAll()
             )
-
             .addFilterBefore(
                 jwtAuthenticationFilter,
                 org.springframework.security.web.authentication
                     .UsernamePasswordAuthenticationFilter.class
             )
-
             .formLogin(form -> form.disable())
-
             .httpBasic(basic -> basic.disable());
 
         return http.build();
@@ -103,9 +103,12 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-            List.of("http://localhost:5173")
-        );
+        List<String> origins = Arrays.stream(allowedOrigins.split(","))
+            .map(String::trim)
+            .filter(origin -> !origin.isEmpty())
+            .toList();
+
+        configuration.setAllowedOrigins(origins);
 
         configuration.setAllowedMethods(
             List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
@@ -122,7 +125,7 @@ public class SecurityConfig {
         configuration.setAllowCredentials(false);
 
         UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
+            new UrlBasedCorsConfigurationSource();
 
         source.registerCorsConfiguration("/**", configuration);
 

@@ -37,7 +37,8 @@ public class JwtService {
         Instant now = Instant.now();
 
         return Jwts.builder()
-                .subject(email)
+        .id(UUID.randomUUID().toString())
+        .subject(email)
                 .claim("userId", userId.toString())
                 .claim("roles", roles)
                 .issuedAt(Date.from(now))
@@ -67,6 +68,16 @@ public class JwtService {
 
         return UUID.fromString(userId);
     }
+
+    public String extractJti(String token) {
+    return extractClaims(token).getId();
+}
+
+public Instant extractExpiration(String token) {
+    return extractClaims(token)
+            .getExpiration()
+            .toInstant();
+}
 
     public boolean isTokenValid(String token) {
 

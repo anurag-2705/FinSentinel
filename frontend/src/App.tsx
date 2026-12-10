@@ -120,7 +120,7 @@ const [explanationError, setExplanationError] =
   const [analystWorkload, setAnalystWorkload] =
     useState<AnalystWorkload[]>([])
 
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [apiError, setApiError] = useState('')
 
   const [refreshKey, setRefreshKey] = useState(0)
@@ -132,9 +132,8 @@ const [explanationError, setExplanationError] =
       userRoles.includes('ADMIN')
 
     if (!isAuthenticated || !isAnalyst) {
-      setLoading(false)
-      return
-    }
+  return
+}
 
     const loadDashboard = async () => {
       try {
@@ -406,7 +405,7 @@ const handleExportAlerts = async () => {
       page: 0,
     })
 
-    let allAlerts = [...firstPage.alerts]
+    const allAlerts = [...firstPage.alerts]
 
     // Fetch remaining pages.
     for (let page = 1; page < firstPage.totalPages; page++) {

@@ -5,6 +5,7 @@ import com.finsentinel.user.entity.UserStatus;
 import com.finsentinel.user.repository.UserRepository;
 import com.finsentinel.role.repository.UserRoleRepository;
 
+import com.finsentinel.user.repository.RevokedAccessTokenRepository;
 import io.jsonwebtoken.Claims;
 
 import jakarta.servlet.FilterChain;
@@ -28,16 +29,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UserRepository userRepository;
     private final UserRoleRepository userRoleRepository;
+    private final RevokedAccessTokenRepository revokedAccessTokenRepository;
 
     public JwtAuthenticationFilter(
-            JwtService jwtService,
-            UserRepository userRepository,
-            UserRoleRepository userRoleRepository
-    ) {
-        this.jwtService = jwtService;
-        this.userRepository = userRepository;
-        this.userRoleRepository = userRoleRepository;
-    }
+        JwtService jwtService,
+        UserRepository userRepository,
+        UserRoleRepository userRoleRepository,
+        RevokedAccessTokenRepository revokedAccessTokenRepository
+) {
+    this.jwtService = jwtService;
+    this.userRepository = userRepository;
+    this.userRoleRepository = userRoleRepository;
+    this.revokedAccessTokenRepository = revokedAccessTokenRepository;
+}
 
     @Override
     protected void doFilterInternal(
@@ -53,7 +57,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             String token = authorizationHeader.substring(7);
 
-            if (jwtService.isTokenValid(token)) {
+            if (jwtService.isTokenValid(token)
+        && !revokedAccessTokenRepository.existsByJti(
+                jwtService.extractJti(token)
+        )) {
 
                 Claims claims = jwtService.extractClaims(token);
 

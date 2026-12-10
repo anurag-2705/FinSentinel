@@ -147,10 +147,17 @@ function CustomerTransactions() {
   }
 
   useEffect(() => {
-    loadData()
-    // Load customer banking data when the component mounts.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  const timeoutId = window.setTimeout(() => {
+    void loadData()
+  }, 0)
+
+  return () => {
+    window.clearTimeout(timeoutId)
+  }
+
+  // Load customer banking data when the component mounts.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [])
 
   const handleTransaction = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()

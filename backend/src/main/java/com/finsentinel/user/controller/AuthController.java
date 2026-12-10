@@ -82,13 +82,22 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
     @PostMapping("/logout")
-    public ResponseEntity<LogoutResponse> logout(
-            @Valid @RequestBody RefreshTokenRequest request
-    ) {
-        refreshTokenService.revokeRefreshToken(request.refreshToken());
-
-        return ResponseEntity.ok(
-                new LogoutResponse("Logout successful")
-        );
+public ResponseEntity<LogoutResponse> logout(
+        @RequestHeader("Authorization") String authorizationHeader,
+        @Valid @RequestBody RefreshTokenRequest request
+) {
+    if (authorizationHeader == null
+            || !authorizationHeader.startsWith("Bearer ")) {
+        throw new IllegalArgumentException("Invalid access token");
     }
+
+    String accessToken = authorizationHeader.substring(7);
+
+    refreshTokenService.revokeAccessToken(accessToken);
+    refreshTokenService.revokeRefreshToken(request.refreshToken());
+
+    return ResponseEntity.ok(
+            new LogoutResponse("Logout successful")
+    );
+}
 }
