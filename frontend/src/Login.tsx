@@ -7,10 +7,17 @@ interface LoginProps {
 }
 
 function Login({ onLogin }: LoginProps) {
+  const [mode, setMode] = useState<'login' | 'register'>('login')
+
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
+  const [phoneNumber, setPhoneNumber] = useState('')
   const [password, setPassword] = useState('')
+
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -18,6 +25,7 @@ function Login({ onLogin }: LoginProps) {
     try {
       setLoading(true)
       setError('')
+      setSuccess('')
 
       const response = await api.post('/api/v1/auth/login', {
         email,
@@ -25,43 +33,94 @@ function Login({ onLogin }: LoginProps) {
       })
 
       localStorage.setItem(
-  'finsentinel_access_token',
-  response.data.accessToken
-)
+        'finsentinel_access_token',
+        response.data.accessToken
+      )
 
-localStorage.setItem(
-  'finsentinel_user_roles',
-  JSON.stringify(response.data.roles)
-)
+      localStorage.setItem(
+        'finsentinel_user_roles',
+        JSON.stringify(response.data.roles)
+      )
 
-localStorage.setItem(
-  'finsentinel_user_name',
-  `${response.data.firstName} ${response.data.lastName}`
-)
+      localStorage.setItem(
+        'finsentinel_user_name',
+        `${response.data.firstName} ${response.data.lastName}`
+      )
 
       onLogin()
     } catch (err) {
       console.error('Login error:', err)
-      setError('Login failed. Check your email and password.')
+
+      const message = (
+        err as { response?: { data?: { message?: string } } }
+      )?.response?.data?.message
+
+      setError(message || 'Login failed. Check your email and password.')
     } finally {
       setLoading(false)
     }
   }
 
+  const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    try {
+      setLoading(true)
+      setError('')
+      setSuccess('')
+
+      await api.post('/api/v1/auth/register', {
+        firstName,
+        lastName,
+        email,
+        phoneNumber: phoneNumber || null,
+        password,
+      })
+
+      setSuccess(
+        'Account created successfully! Please check your email and verify your account before signing in.'
+      )
+
+      setMode('login')
+      setPassword('')
+      setFirstName('')
+      setLastName('')
+      setPhoneNumber('')
+    } catch (err) {
+      console.error('Registration error:', err)
+
+      const message = (
+        err as { response?: { data?: { message?: string } } }
+      )?.response?.data?.message
+
+      setError(message || 'Registration failed. Please check your details and try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const switchMode = (newMode: 'login' | 'register') => {
+    setMode(newMode)
+    setError('')
+    setSuccess('')
+  }
+
   return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      background: '#0f172a',
-      padding: '20px',
-    }}>
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        background: '#0f172a',
+        padding: '20px',
+      }}
+    >
       <form
-        onSubmit={handleLogin}
+        onSubmit={mode === 'login' ? handleLogin : handleRegister}
         style={{
           width: '100%',
-          maxWidth: '400px',
+          maxWidth: '420px',
           padding: '35px',
           background: '#1e293b',
           borderRadius: '14px',
@@ -74,6 +133,36 @@ localStorage.setItem(
           <p>Secure Banking & Fraud Monitoring</p>
         </div>
 
+        <h3 style={{ textAlign: 'center' }}>
+          {mode === 'login' ? 'Sign In' : 'Create New Account'}
+        </h3>
+
+        {mode === 'register' && (
+          <>
+            <label>First Name</label>
+            <input
+              type="text"
+              value={firstName}
+              onChange={(event) => setFirstName(event.target.value)}
+              placeholder="Enter your first name"
+              required
+              maxLength={100}
+              style={inputStyle}
+            />
+
+            <label>Last Name</label>
+            <input
+              type="text"
+              value={lastName}
+              onChange={(event) => setLastName(event.target.value)}
+              placeholder="Enter your last name"
+              required
+              maxLength={100}
+              style={inputStyle}
+            />
+          </>
+        )}
+
         <label>Email Address</label>
         <input
           type="email"
@@ -81,16 +170,38 @@ localStorage.setItem(
           onChange={(event) => setEmail(event.target.value)}
           placeholder="Enter your email"
           required
+          maxLength={320}
           style={inputStyle}
         />
+
+        {mode === 'register' && (
+          <>
+            <label>Phone Number (Optional)</label>
+            <input
+              type="tel"
+              value={phoneNumber}
+              onChange={(event) => setPhoneNumber(event.target.value)}
+              placeholder="+919876543210"
+              pattern="\+?[1-9]\d{7,14}"
+              style={inputStyle}
+            />
+          </>
+        )}
 
         <label>Password</label>
         <input
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          placeholder="Enter your password"
+          placeholder={
+            mode === 'register'
+              ? 'Create a password (12–72 characters)'
+              : 'Enter your password'
+          }
           required
+          minLength={mode === 'register' ? 12 : undefined}
+          maxLength={72}
+          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
           style={inputStyle}
         />
 
@@ -100,21 +211,44 @@ localStorage.setItem(
           </p>
         )}
 
+        {success && (
+          <p style={{ color: '#4ade80' }} role="status">
+            {success}
+          </p>
+        )}
+
         <button
           type="submit"
           disabled={loading}
+          style={buttonStyle}
+        >
+          {loading
+            ? 'Please wait...'
+            : mode === 'login'
+              ? 'Sign In'
+              : 'Create Account'}
+        </button>
+
+        <p style={{ textAlign: 'center', marginTop: '22px' }}>
+          {mode === 'login'
+            ? "Don't have an account?"
+            : 'Already have an account?'}
+        </p>
+
+        <button
+          type="button"
+          onClick={() =>
+            switchMode(mode === 'login' ? 'register' : 'login')
+          }
           style={{
-            width: '100%',
-            padding: '12px',
-            marginTop: '15px',
-            background: '#2563eb',
-            color: 'white',
-            border: 'none',
-            borderRadius: '8px',
-            cursor: 'pointer',
+            ...buttonStyle,
+            background: 'transparent',
+            border: '1px solid #3b82f6',
+            color: '#60a5fa',
+            marginTop: '0',
           }}
         >
-          {loading ? 'Signing in...' : 'Sign In'}
+          {mode === 'login' ? 'Create New Account' : 'Back to Sign In'}
         </button>
       </form>
     </div>
@@ -131,6 +265,17 @@ const inputStyle: React.CSSProperties = {
   border: '1px solid #475569',
   background: '#334155',
   color: 'white',
+}
+
+const buttonStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '12px',
+  marginTop: '15px',
+  background: '#2563eb',
+  color: 'white',
+  border: 'none',
+  borderRadius: '8px',
+  cursor: 'pointer',
 }
 
 export default Login
