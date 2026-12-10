@@ -1,5 +1,6 @@
 package com.finsentinel.fraud.service;
 
+import com.finsentinel.role.repository.UserRoleRepository;
 import com.finsentinel.account.repository.AccountRepository;
 import com.finsentinel.beneficiary.repository.BeneficiaryRepository;
 import com.finsentinel.fraud.repository.FraudAlertRepository;
@@ -34,6 +35,7 @@ import org.junit.jupiter.api.Test;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class FraudAlertReviewServiceTests {
@@ -49,6 +51,7 @@ class FraudAlertReviewServiceTests {
     private UserRepository userRepository;
     private BeneficiaryRepository beneficiaryRepository;
     private AccountBalanceService accountBalanceService;
+    private UserRoleRepository userRoleRepository;
 
     @BeforeEach
     void setUp() {
@@ -62,18 +65,20 @@ class FraudAlertReviewServiceTests {
         userRepository = mock(UserRepository.class);
         beneficiaryRepository = mock(BeneficiaryRepository.class);
         accountBalanceService = mock(AccountBalanceService.class);
+        userRoleRepository = mock(UserRoleRepository.class);
 
         service = new FraudAlertReviewService(
-                fraudAlertRepository,
-                reviewRepository,
-                transactionRepository,
-                accountRepository,
-                ledgerEntryRepository,
-                ledgerPostingService,
-                userRepository,
-                beneficiaryRepository,
-                accountBalanceService
-        );
+        fraudAlertRepository,
+        reviewRepository,
+        transactionRepository,
+        accountRepository,
+        ledgerEntryRepository,
+        ledgerPostingService,
+        userRepository,
+        beneficiaryRepository,
+        accountBalanceService,
+        userRoleRepository
+);
     }
 
     @Test

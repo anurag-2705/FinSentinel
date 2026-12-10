@@ -42,6 +42,7 @@ import {
 import {
   dashboardService,
   type FraudDashboardSummary,
+  type FraudAnalyticsSummary,
   type FraudDashboardActivity,
   type FraudAlert,
   type FraudAlertPage,
@@ -83,9 +84,13 @@ const [transactionType, setTransactionType] = useState('ALL')
 const [alertPageNumber, setAlertPageNumber] = useState(0)
 
 const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+const [selectedPeriod, setSelectedPeriod] = useState('7D')
 
   const [summary, setSummary] =
     useState<FraudDashboardSummary | null>(null)
+
+  const [analyticsSummary, setAnalyticsSummary] =
+  useState<FraudAnalyticsSummary | null>(null)
 const [chartData, setChartData] =
   useState<FraudDashboardActivity[]>([])
 
@@ -142,17 +147,23 @@ const [explanationError, setExplanationError] =
         setLoading(true)
         setApiError('')
 
-       const [summaryData, workloadData, activityData] =
-  await Promise.all([
-    dashboardService.getSummary(),
-    dashboardService.getAnalystWorkload(),
-    dashboardService.getActivity(),
-  ])
+       const [
+  summaryData,
+  workloadData,
+  activityData,
+  analyticsData,
+] = await Promise.all([
+  dashboardService.getSummary(),
+  dashboardService.getAnalystWorkload(),
+  dashboardService.getActivity(),
+  dashboardService.getAnalyticsSummary(selectedPeriod),
+])
 
         setSummary(summaryData)
-        setAnalystWorkload(workloadData)
+setAnalystWorkload(workloadData)
 setChartData(activityData)
-        
+setAnalyticsSummary(analyticsData)
+
 
       } catch (error) {
         console.error('Dashboard API error:', error)
@@ -166,7 +177,7 @@ setChartData(activityData)
     }
 
     loadDashboard()
-  }, [refreshKey, isAuthenticated, userRoles])
+  }, [refreshKey, isAuthenticated, userRoles, selectedPeriod])
   // Load fraud alerts with server-side filtering and pagination.
   useEffect(() => {
     const isAnalyst =
@@ -562,6 +573,30 @@ if (
       </div>
     )
   }
+
+    // Risk distribution calculations from backend analytics.
+  const totalAssessments =
+    analyticsSummary?.assessedTransactions ?? 0
+
+  const blockedCount =
+    analyticsSummary?.blockedTransactions ?? 0
+
+  const holdCount =
+    analyticsSummary?.heldTransactions ?? 0
+
+  const allowedCount = Math.max(
+    0,
+    totalAssessments - blockedCount - holdCount
+  )
+
+  const getRiskPercentage = (count: number) =>
+    totalAssessments > 0
+      ? Math.round((count / totalAssessments) * 100)
+      : 0
+
+  const blockedPercentage = getRiskPercentage(blockedCount)
+  const holdPercentage = getRiskPercentage(holdCount)
+  const allowedPercentage = getRiskPercentage(allowedCount)
 
   return (
     <div className="app-container">
@@ -1262,9 +1297,7 @@ if (
                   <p>Weekly transaction monitoring overview</p>
                 </div>
 
-                <button className="select-button">
-                  Last 7 days <ChevronDown size={15} />
-                </button>
+                <span className="activity-period-label">Weekly Overview</span>
 
               </div>
 
@@ -1380,60 +1413,88 @@ if (
             </div>
 
             {/* Risk distribution */}
-            <div className="panel risk-panel">
+<div className="panel risk-panel">
 
-              <div className="panel-header">
+  <div className="panel-header">
+  <div>
+    <h3>Risk Distribution</h3>
+    <p>Fraud assessment decisions</p>
+  </div>
 
-                <div>
-                  <h3>Risk Distribution</h3>
-                  <p>Fraud alert decisions</p>
-                </div>
+  <select
+    className="select-button"
+    value={selectedPeriod}
+    onChange={(event) => setSelectedPeriod(event.target.value)}
+  >
+    <option value="7D">Last 7 Days</option>
+    <option value="30D">Last 30 Days</option>
+    <option value="90D">Last 90 Days</option>
+  </select>
+</div>
 
-                <Activity size={19} className="muted-icon" />
+  <div className="risk-summary">
+    <div className="risk-number">{totalAssessments}</div>
+    <span>Total assessments</span>
+  </div>
 
-              </div>
+  <div className="risk-bar">
+    <div
+      className="risk-block"
+      style={{ width: `${blockedPercentage}%` }}
+    />
 
-              <div className="risk-summary">
-                <div className="risk-number">5</div>
-                <span>Total assessments</span>
-              </div>
+    <div
+      className="risk-hold"
+      style={{ width: `${holdPercentage}%` }}
+    />
 
-              <div className="risk-bar">
-                <div className="risk-block"></div>
-                <div className="risk-hold"></div>
-                <div className="risk-allow"></div>
-              </div>
+    <div
+      className="risk-allow"
+      style={{ width: `${allowedPercentage}%` }}
+    />
+  </div>
 
-              <div className="risk-item">
-                <span>
-                  <i className="risk-dot red-dot"></i> Blocked
-                </span>
+  <div className="risk-item">
+    <span>
+      <i className="risk-dot red-dot"></i> Blocked
+    </span>
+    <strong>
+      {blockedCount} <small>{blockedPercentage}%</small>
+    </strong>
+  </div>
 
-                <strong>1 <small>20%</small></strong>
-              </div>
+  <div className="risk-item">
+    <span>
+      <i className="risk-dot orange-dot"></i> Hold
+    </span>
+    <strong>
+      {holdCount} <small>{holdPercentage}%</small>
+    </strong>
+  </div>
 
-              <div className="risk-item">
-                <span>
-                  <i className="risk-dot orange-dot"></i> Hold
-                </span>
+  <div className="risk-item">
+    <span>
+      <i className="risk-dot green-dot"></i> Allowed
+    </span>
+    <strong>
+      {allowedCount} <small>{allowedPercentage}%</small>
+    </strong>
+  </div>
 
-                <strong>4 <small>80%</small></strong>
-              </div>
+  <div className="risk-note">
+    <Activity size={16} />
+    <span>
+  Risk decisions from recorded assessments (
+  {selectedPeriod === '7D'
+    ? 'last 7 days'
+    : selectedPeriod === '30D'
+      ? 'last 30 days'
+      : 'last 90 days'}
+  )
+</span>
+  </div>
 
-              <div className="risk-item">
-                <span>
-                  <i className="risk-dot green-dot"></i> Allowed
-                </span>
-
-                <strong>0 <small>0%</small></strong>
-              </div>
-
-              <div className="risk-note">
-                <Activity size={16} />
-                <span>Risk decisions from recorded alerts</span>
-              </div>
-
-            </div>
+</div>
 
           </section>
 
