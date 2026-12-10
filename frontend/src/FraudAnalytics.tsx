@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 
 import {
@@ -26,8 +27,7 @@ import {
   FileSpreadsheet,
 } from 'lucide-react'
 
-import { jsPDF } from 'jspdf'
-import autoTable from 'jspdf-autotable'
+import type { jsPDF as JsPDFType } from 'jspdf'
 
 import {
   dashboardService,
@@ -231,142 +231,153 @@ function FraudAnalytics() {
     URL.revokeObjectURL(url)
   }
 
-  // PDF Export
-  const handleExportPDF = () => {
+  // PDF Export - libraries load only when PDF export is requested.
+  const handleExportPDF = async () => {
     if (!summary) return
 
-    const doc = new jsPDF()
+    try {
+      const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+        import('jspdf'),
+        import('jspdf-autotable'),
+      ])
 
-    doc.setFontSize(19)
-    doc.text('FinSentinel', 14, 18)
+      const doc = new jsPDF()
 
-    doc.setFontSize(13)
-    doc.text('Fraud Analytics Report', 14, 27)
+      doc.setFontSize(19)
+      doc.text('FinSentinel', 14, 18)
 
-    doc.setFontSize(10)
-    doc.text(`Date Range: ${getPeriodLabel()}`, 14, 36)
-    doc.text(
-      `Generated: ${new Date().toLocaleString('en-IN')}`,
-      14,
-      43,
-    )
+      doc.setFontSize(13)
+      doc.text('Fraud Analytics Report', 14, 27)
 
-    let currentY = 52
+      doc.setFontSize(10)
+      doc.text(`Date Range: ${getPeriodLabel()}`, 14, 36)
+      doc.text(
+        `Generated: ${new Date().toLocaleString('en-IN')}`,
+        14,
+        43,
+      )
 
-    const addTable = (
-      title: string,
-      head: string[][],
-      body: (string | number)[][],
-    ) => {
-      if (currentY > 255) {
-        doc.addPage()
-        currentY = 20
+      let currentY = 52
+
+      const addTable = (
+        title: string,
+        head: string[][],
+        body: (string | number)[][],
+      ) => {
+        if (currentY > 255) {
+          doc.addPage()
+          currentY = 20
+        }
+
+        doc.setFontSize(12)
+        doc.text(title, 14, currentY)
+
+        autoTable(doc, {
+          startY: currentY + 5,
+          head,
+          body: body.length > 0 ? body : [['No data available']],
+          theme: 'grid',
+          styles: {
+            fontSize: 8,
+            cellPadding: 3,
+            overflow: 'linebreak',
+          },
+          headStyles: {
+            fillColor: [37, 99, 235],
+          },
+          margin: {
+            left: 14,
+            right: 14,
+          },
+        })
+
+        const tableResult = (
+          doc as JsPDFType & {
+            lastAutoTable?: { finalY: number }
+          }
+        ).lastAutoTable
+
+        currentY = (tableResult?.finalY ?? currentY + 20) + 12
       }
 
-      doc.setFontSize(12)
-      doc.text(title, 14, currentY)
+      addTable(
+        'Summary',
+        [['Metric', 'Value']],
+        [
+          ['Assessed Transactions', summary.assessedTransactions],
+          ['Flagged Transactions', summary.flaggedTransactions],
+          ['Held Transactions', summary.heldTransactions],
+          ['Blocked Transactions', summary.blockedTransactions],
+          [
+            'Blocked Amount',
+            formatCurrency(summary.blockedTransactionAmount),
+          ],
+          [
+            'Fraud Detection Rate',
+            `${summary.fraudDetectionRate.toFixed(2)}%`,
+          ],
+        ],
+      )
 
-      autoTable(doc, {
-        startY: currentY + 5,
-        head,
-        body: body.length > 0 ? body : [['No data available']],
-        theme: 'grid',
-        styles: {
-          fontSize: 8,
-          cellPadding: 3,
-          overflow: 'linebreak',
-        },
-        headStyles: {
-          fillColor: [37, 99, 235],
-        },
-        margin: {
-          left: 14,
-          right: 14,
-        },
-      })
+      addTable(
+        'Daily Fraud Trends',
+        [['Date', 'Assessed', 'Flagged', 'Blocked']],
+        trends.map((item) => [
+          item.day,
+          item.assessed,
+          item.flagged,
+          item.blocked,
+        ]),
+      )
 
-      const tableResult = (
-        doc as jsPDF & {
-          lastAutoTable?: { finalY: number }
-        }
-      ).lastAutoTable
+      addTable(
+        'Transaction Risk Distribution',
+        [['Risk Level', 'Transaction Count']],
+        riskDistribution.map((item) => [
+          item.riskLevel,
+          item.transactionCount,
+        ]),
+      )
 
-      currentY = (tableResult?.finalY ?? currentY + 20) + 12
+      addTable(
+        'Top Fraud Rules',
+        [['Rule Code', 'Rule Name', 'Trigger Count']],
+        rules.map((item) => [
+          item.ruleCode,
+          item.ruleName,
+          item.triggerCount,
+        ]),
+      )
+
+      addTable(
+        'Analyst Performance',
+        [
+          [
+            'Analyst',
+            'Assigned',
+            'Approved',
+            'Rejected',
+            'Completed',
+            'Resolution Rate',
+          ],
+        ],
+        analystPerformance.map((item) => [
+          item.analystEmail,
+          item.totalAssigned,
+          item.approvedAlerts,
+          item.rejectedAlerts,
+          item.completedInvestigations,
+          `${item.resolutionRate.toFixed(2)}%`,
+        ]),
+      )
+
+      doc.save(getExportFileName('pdf'))
+    } catch (error) {
+      console.error('PDF export failed:', error)
+      alert('Unable to export PDF. Please try again.')
     }
-
-    addTable(
-      'Summary',
-      [['Metric', 'Value']],
-      [
-        ['Assessed Transactions', summary.assessedTransactions],
-        ['Flagged Transactions', summary.flaggedTransactions],
-        ['Held Transactions', summary.heldTransactions],
-        ['Blocked Transactions', summary.blockedTransactions],
-        [
-          'Blocked Amount',
-          formatCurrency(summary.blockedTransactionAmount),
-        ],
-        [
-          'Fraud Detection Rate',
-          `${summary.fraudDetectionRate.toFixed(2)}%`,
-        ],
-      ],
-    )
-
-    addTable(
-      'Daily Fraud Trends',
-      [['Date', 'Assessed', 'Flagged', 'Blocked']],
-      trends.map((item) => [
-        item.day,
-        item.assessed,
-        item.flagged,
-        item.blocked,
-      ]),
-    )
-
-    addTable(
-      'Transaction Risk Distribution',
-      [['Risk Level', 'Transaction Count']],
-      riskDistribution.map((item) => [
-        item.riskLevel,
-        item.transactionCount,
-      ]),
-    )
-
-    addTable(
-      'Top Fraud Rules',
-      [['Rule Code', 'Rule Name', 'Trigger Count']],
-      rules.map((item) => [
-        item.ruleCode,
-        item.ruleName,
-        item.triggerCount,
-      ]),
-    )
-
-    addTable(
-      'Analyst Performance',
-      [
-        [
-          'Analyst',
-          'Assigned',
-          'Approved',
-          'Rejected',
-          'Completed',
-          'Resolution Rate',
-        ],
-      ],
-      analystPerformance.map((item) => [
-        item.analystEmail,
-        item.totalAssigned,
-        item.approvedAlerts,
-        item.rejectedAlerts,
-        item.completedInvestigations,
-        `${item.resolutionRate.toFixed(2)}%`,
-      ]),
-    )
-
-    doc.save(getExportFileName('pdf'))
   }
+
   const cards = summary
     ? [
         {
@@ -455,6 +466,7 @@ function FraudAnalytics() {
               Export PDF
             </button>
           </div>
+
           {summary && (
             <div className="detection-rate">
               <ShieldCheck size={22} />
@@ -678,7 +690,6 @@ function FraudAnalytics() {
 
     </section>
   )
-
 }
 
 export default FraudAnalytics

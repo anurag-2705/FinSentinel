@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
-import Login from './Login'
-import CustomerDashboard from './CustomerDashboard'
-import FraudAnalytics from './FraudAnalytics'
-import CustomerTransactions from './CustomerTransactions'
-import Analysts from './Analysts'
-import SettingsPage from './Settings'
-import AdminUsers from './AdminUsers'
+import { useEffect, useState, lazy, Suspense } from 'react'
+
+const Login = lazy(() => import('./Login'))
+const CustomerDashboard = lazy(() => import('./CustomerDashboard'))
+const FraudAnalytics = lazy(() => import('./FraudAnalytics'))
+const CustomerTransactions = lazy(() => import('./CustomerTransactions'))
+const Analysts = lazy(() => import('./Analysts'))
+const SettingsPage = lazy(() => import('./Settings'))
+const AdminUsers = lazy(() => import('./AdminUsers'))
+const DashboardActivityChart = lazy(() => import('./DashboardActivityChart'))
 
 import {
   ShieldCheck,
@@ -29,15 +31,7 @@ import {
   RefreshCw,
 } from 'lucide-react'
 
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from 'recharts'
+
 
 import {
   dashboardService,
@@ -535,7 +529,8 @@ const handleExportAlerts = async () => {
 
   // Authentication routing.
   if (!isAuthenticated) {
-    return (
+  return (
+    <Suspense fallback={<div style={{ padding: '40px' }}>Loading login...</div>}>
       <Login
         onLogin={() => {
           setUserRoles(getStoredRoles())
@@ -543,8 +538,9 @@ const handleExportAlerts = async () => {
           setRefreshKey((current) => current + 1)
         }}
       />
-    )
-  }
+    </Suspense>
+  )
+}
 
   // Customer dashboard.
 // Analyst and Admin roles take priority over Customer.
@@ -553,7 +549,11 @@ if (
   !userRoles.includes('FRAUD_ANALYST') &&
   !userRoles.includes('ADMIN')
 ) {
-  return <CustomerDashboard onLogout={handleLogout} />
+  return (
+  <Suspense fallback={<div style={{ padding: '40px' }}>Loading dashboard...</div>}>
+    <CustomerDashboard onLogout={handleLogout} />
+  </Suspense>
+)
 }
 
   // Analyst authorization.
@@ -735,7 +735,7 @@ if (
 
         {/* Dashboard content */}
         <div className="dashboard-content">
-
+<Suspense fallback={<div style={{ padding: '40px' }}>Loading page...</div>}></Suspense>
           {activeNav === 'Fraud Analytics' ? (
   <FraudAnalytics />
 ) : activeNav === 'Transactions' ? (
@@ -1313,101 +1313,7 @@ if (
 
               <div className="chart-container">
 
-                <ResponsiveContainer width="100%" height="100%">
-
-                  <AreaChart data={chartData}>
-
-                    <defs>
-
-                      <linearGradient
-                        id="transactionGradient"
-                        x1="0"
-                        y1="0"
-                        x2="0"
-                        y2="1"
-                      >
-                        <stop
-                          offset="0%"
-                          stopColor="#3b82f6"
-                          stopOpacity={0.25}
-                        />
-
-                        <stop
-                          offset="100%"
-                          stopColor="#3b82f6"
-                          stopOpacity={0}
-                        />
-                      </linearGradient>
-
-                      <linearGradient
-                        id="flaggedGradient"
-                        x1="0"
-                        y1="0"
-                        x2="0"
-                        y2="1"
-                      >
-                        <stop
-                          offset="0%"
-                          stopColor="#a78bfa"
-                          stopOpacity={0.25}
-                        />
-
-                        <stop
-                          offset="100%"
-                          stopColor="#a78bfa"
-                          stopOpacity={0}
-                        />
-                      </linearGradient>
-
-                    </defs>
-
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="#263244"
-                      vertical={false}
-                    />
-
-                    <XAxis
-                      dataKey="day"
-                      stroke="#8190a5"
-                      tickLine={false}
-                      axisLine={false}
-                    />
-
-                    <YAxis
-                      stroke="#8190a5"
-                      tickLine={false}
-                      axisLine={false}
-                    />
-
-                    <Tooltip
-                      contentStyle={{
-                        background: '#151e2d',
-                        border: '1px solid #334155',
-                        borderRadius: '10px',
-                        color: '#fff',
-                      }}
-                    />
-
-                    <Area
-                      type="monotone"
-                      dataKey="transactions"
-                      stroke="#3b82f6"
-                      fill="url(#transactionGradient)"
-                      strokeWidth={2}
-                    />
-
-                    <Area
-                      type="monotone"
-                      dataKey="flagged"
-                      stroke="#a78bfa"
-                      fill="url(#flaggedGradient)"
-                      strokeWidth={2}
-                    />
-
-                  </AreaChart>
-
-                </ResponsiveContainer>
+                <DashboardActivityChart data={chartData} />
 
               </div>
             </div>
