@@ -60,6 +60,17 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/verify-email")
+public ResponseEntity<String> verifyEmailFromLink(
+        @RequestParam("token") String token
+) {
+    emailVerificationService.verifyEmail(token);
+
+    return ResponseEntity.ok(
+            "Email verified successfully. Your FinSentinel account is now active."
+    );
+}
+
     @PostMapping("/verify-email")
     public ResponseEntity<String> verifyEmail(
             @Valid @RequestBody VerifyEmailRequest request
