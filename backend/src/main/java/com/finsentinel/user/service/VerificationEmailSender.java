@@ -27,6 +27,7 @@ public class VerificationEmailSender {
             String apiKey
     ) {
         this.verificationBaseUrl = verificationBaseUrl;
+        System.out.println("Verification Base URL: " + verificationBaseUrl);
         this.fromEmail = fromEmail;
         this.apiKey = apiKey;
         this.restClient = RestClient.create();
