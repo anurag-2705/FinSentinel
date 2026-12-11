@@ -51,7 +51,11 @@ public class SecurityConfig {
             )
             .authorizeHttpRequests(auth -> auth
 
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+               .requestMatchers(
+    HttpMethod.GET,
+    "/actuator/health",
+    "/api/v1/auth/verify-email"
+).permitAll()
 
                 .requestMatchers(
                     HttpMethod.POST,
