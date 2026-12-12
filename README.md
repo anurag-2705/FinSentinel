@@ -1,146 +1,308 @@
-# FinSentinel
-### AI-Powered Banking & Fraud Monitoring Platform
+# 🛡️ FinSentinel — Intelligent Banking & AI-Powered Fraud Detection
 
-FinSentinel is a full-stack banking and fraud monitoring platform designed to simulate secure digital banking operations while detecting, analysing, and managing potentially fraudulent transactions.
+\<p align="center">   \<strong>A secure digital banking platform with intelligent fraud detection, real-time risk assessment, and analyst-driven fraud monitoring.\</strong> \</p>
 
-It combines a **Spring Boot backend, React frontend, PostgreSQL database, and machine learning integration** to provide banking functionality alongside fraud risk analysis and investigation tools.
+\<p align="center">   \<a href="[https://finsentinel-frontend.onrender.com](https://finsentinel-frontend.onrender.com)">Live Demo\</a> •   \<a href="[https://github.com/anurag-2705/FinSentinel](https://github.com/anurag-2705/FinSentinel)">GitHub Repository\</a> \</p>
 
-The platform includes role-based access for customers, fraud analysts, and administrators, with dedicated dashboards for monitoring transactions, reviewing suspicious activity, and understanding fraud patterns.
+\<p align="center">   \<img src="[https://img.shields.io/badge/Java-21-orange?logo=openjdk](https://img.shields.io/badge/Java-21-orange?logo=openjdk)" />   \<img src="[https://img.shields.io/badge/Spring%20Boot-Backend-6DB33F?logo=springboot](https://img.shields.io/badge/Spring%20Boot-Backend-6DB33F?logo=springboot)" />   \<img src="[https://img.shields.io/badge/React-19-61DAFB?logo=react](https://img.shields.io/badge/React-19-61DAFB?logo=react)" />   \<img src="[https://img.shields.io/badge/Python-FastAPI-009688?logo=fastapi](https://img.shields.io/badge/Python-FastAPI-009688?logo=fastapi)" />   \<img src="[https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql)" />   \<img src="[https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker)" /> \</p>
 
 ---
 
-## Key Features
+## 🌐 Live Application
 
-### 1. Authentication & Security
-- JWT-based authentication.
-- Access and refresh token management.
-- Secure password hashing using BCrypt.
-- Role-based authorization.
-- Customer, Fraud Analyst, and Admin roles.
-- Protected API endpoints.
-- Configurable token expiration.
+**Frontend:** [https://finsentinel-frontend.onrender.com](https://finsentinel-frontend.onrender.com)
 
-### 2. Banking & Transaction Management
-- Customer account management.
-- Multiple bank accounts.
-- Deposit and withdrawal operations.
-- Account-to-account transfers.
-- Beneficiary management.
-- Beneficiary-based transfers.
-- Transaction history and status tracking.
-- Double-entry ledger implementation.
-- Database-level protection against duplicate ledger entries.
+**Backend:** [https://finsentinel-backend-p60i.onrender.com](https://finsentinel-backend-p60i.onrender.com)
 
-### 3. AI-Based Fraud Detection
-- Machine learning-based transaction risk prediction.
-- Automated fraud risk assessment.
-- Risk scoring and transaction classification.
-- ALLOW, HOLD, and BLOCK decision outcomes.
-- Fraud detection integration with the banking transaction workflow.
-- Explainability support for understanding fraud predictions.
+> FinSentinel is a demonstration banking application. Do not use real financial information or treat it as an actual banking service.
 
-### 4. Fraud Monitoring Dashboard
-- Total transaction monitoring.
-- Open and resolved fraud alerts.
-- High-risk transaction tracking.
-- Fraud detection analytics.
-- Transaction risk distribution.
-- Fraud trends over different time periods.
-- Top fraud detection rules.
-- Automatic dashboard refresh.
+---
 
-### 5. Fraud Investigation & Review
-- Fraud alert assignment.
-- Automatic analyst assignment.
-- Analyst workload monitoring.
-- Review and investigation workflow.
-- Approve or reject flagged transactions.
+## 📖 About the Project
+
+FinSentinel is a full-stack intelligent banking and fraud monitoring platform designed to demonstrate how modern banking systems can combine secure transaction management with machine learning-based fraud detection.
+
+Traditional banking applications primarily focus on managing accounts and processing transactions. FinSentinel extends this functionality by integrating an AI-powered fraud detection service that evaluates transaction risk and helps fraud analysts investigate suspicious activities.
+
+The platform provides separate experiences for customers, fraud analysts, and administrators through role-based access control.
+
+### 🎯 Key Objectives
+
+- Build a secure digital banking application.
+- Implement authentication and role-based authorization.
+- Manage deposits, withdrawals, and fund transfers.
+- Detect potentially fraudulent transactions using Machine Learning.
+- Explain fraud predictions using SHAP.
+- Provide dashboards for fraud monitoring and analytics.
+- Enable analysts to investigate and manage fraud alerts.
+- Provide administrators with user and role management capabilities.
+
+---
+
+## 📸 Application Screenshots
+
+### 1. Fraud Intelligence Dashboard
+
+The analyst dashboard provides an overview of fraud monitoring operations.
+
+Features:
+
+- Total fraud alerts.
+- Open alerts.
+- Unassigned alerts.
+- High-risk alerts.
+- Pending transaction amounts.
+- Analyst workload summary.
+
+### 2. Fraud Analytics
+
+Monitor transaction risk and fraud trends through analytics.
+
+Features:
+
+- Assessed transactions.
+- Flagged transactions.
+- Blocked transactions.
+- Blocked transaction amounts.
+- Daily fraud trends.
+- Date-range filtering.
+- CSV and PDF report exports.
+
+### 3. Fraud Alert Management
+
+A dedicated interface for fraud analysts to investigate suspicious transactions.
+
+Features:
+
+- View fraud alerts.
+- Assign alerts to analysts.
+- Review suspicious transactions.
+- Approve or reject held transactions.
 - Confirm transaction blocking.
-- Fraud alert status tracking.
+- Track investigation status.
 
-### 6. Analytics & Reporting
-- 7-day, 30-day, 90-day, and all-time analytics.
-- Fraud detection statistics.
-- Transaction risk analysis.
-- Analyst workload insights.
-- CSV data export.
-- PDF report generation.
+### 4. Digital Banking & Transactions
+
+Customers can manage their banking activity through a dedicated interface.
+
+Features:
+
+- Banking account overview.
+- Available balance.
+- Account management.
+- Simulated deposits.
+- Withdrawals.
+- Own-account transfers.
+- Beneficiary management.
+- Transaction history.
+
+### 5. Analyst Management
+
+Monitor analyst investigation performance and workload.
+
+Features:
+
+- Total assigned alerts.
+- Open investigations.
+- Alerts under review.
+- Resolved investigations.
+- Individual analyst workload.
+- Analyst performance monitoring.
+
+### 6. Customer Dashboard
+
+Customers receive a dedicated banking dashboard with:
+
+- Available balance.
+- Total accounts.
+- Active accounts.
+- Account management.
+- Transaction operations.
+
+> Add your screenshots to `docs/screenshots/` and embed them here using GitHub image paths.
 
 ---
 
-## Technology Stack
+## ✨ Features
 
-| Layer | Technologies |
-|---|---|
-| Frontend | React, TypeScript, Vite |
-| Backend | Java 21, Spring Boot |
-| Security | Spring Security, JWT, BCrypt |
-| Database | PostgreSQL 17 |
-| ORM | Spring Data JPA, Hibernate |
-| Machine Learning | Python-based ML service integration |
-| API Communication | REST APIs |
-| Build Tool | Maven |
-| Frontend Build | npm |
-| Database Deployment | Docker |
-| Backend Deployment | Render |
-| Version Control | Git, GitHub |
+### 🔐 1. Authentication & Security
+
+- User registration.
+- Email verification.
+- Resend verification email.
+- Secure login and logout.
+- JWT-based authentication.
+- Access token and refresh token management.
+- Token revocation.
+- BCrypt password hashing.
+- Role-based access control.
+- Account suspension and reactivation.
+
+### 👤 2. Role-Based Access Control
+
+FinSentinel supports three primary roles:
+
+| Role          | Responsibilities                                             |
+| ------------- | ------------------------------------------------------------ |
+| CUSTOMER      | Manage banking accounts and transactions                     |
+| FRAUD_ANALYST | Monitor fraud alerts and investigate suspicious transactions |
+| ADMIN         | Manage users, roles, and account access                      |
+
+### 🏦 3. Digital Banking
+
+- Create and manage banking accounts.
+- Deposit money.
+- Withdraw money.
+- Transfer funds between accounts.
+- Manage beneficiaries.
+- View transaction history.
+- Monitor account balances.
+
+### 🤖 4. AI-Powered Fraud Detection
+
+The platform integrates a Python-based Machine Learning service to assess transaction risk.
+
+**Machine Learning capabilities:**
+
+- Transaction risk assessment.
+- Random Forest classification.
+- Fraud probability scoring.
+- Risk categorization.
+- SHAP-based prediction explanations.
+
+**Risk classification:**
+
+| Risk Score | Risk Level |
+| ---------- | ---------- |
+| ≥ 0.70     | HIGH       |
+| ≥ 0.30     | MEDIUM     |
+| < 0.30     | LOW        |
+
+The fraud assessment service evaluates transaction information and returns a risk score to the banking backend.
+
+### 🧠 5. Explainable AI with SHAP
+
+FinSentinel integrates SHAP (SHapley Additive exPlanations) to make machine learning predictions more interpretable.
+
+Instead of returning only a fraud probability, the ML service can provide feature-level explanations showing which factors influenced a prediction.
+
+This helps fraud analysts better understand suspicious transactions.
+
+### 🚨 6. Fraud Alert Management
+
+Fraud analysts can investigate and manage suspicious transactions.
+
+Supported review actions include:
+
+- Assign alerts.
+- Approve held transactions.
+- Reject held transactions.
+- Confirm transaction blocking.
+- Monitor investigation progress.
+
+### 📊 7. Fraud Analytics & Reporting
+
+The analytics dashboard provides:
+
+- Fraud detection metrics.
+- Transaction assessment statistics.
+- Flagged and blocked transaction statistics.
+- Daily fraud trends.
+- Date-range filtering.
+- CSV exports.
+- PDF exports.
+
+### ⚙️ 8. Admin Management
+
+Administrators can manage platform users and access permissions.
+
+Capabilities include:
+
+- View registered users.
+- Search and filter users.
+- Assign roles.
+- Remove roles.
+- Suspend accounts.
+- Reactivate accounts.
+- Monitor account status.
 
 ---
 
-## System Architecture
+## 🏗️ System Architecture
+
+FinSentinel uses a multi-service architecture.
 
 ```text
-                 ┌──────────────────────┐
-                 │      React UI        │
-                 │   TypeScript + Vite  │
-                 └──────────┬───────────┘
-                            │
-                         REST API
-                            │
-                 ┌──────────▼───────────┐
-                 │    Spring Boot      │
-                 │      Backend        │
-                 ├─────────────────────┤
-                 │ Authentication      │
-                 │ Account Management  │
-                 │ Transactions        │
-                 │ Fraud Detection     │
-                 │ Fraud Review        │
-                 │ Analytics           │
-                 └───────┬───────┬─────┘
-                         │       │
-               ┌─────────▼──┐  ┌─▼────────────┐
-               │ PostgreSQL │  │  ML Service  │
-               │  Database  │  │  (Python)    │
-               └────────────┘  └──────────────┘
+                   ┌─────────────────────────┐
+                   │      React Frontend     │
+                   │       React + Vite      │
+                   └────────────┬────────────┘
+                                │
+                                │ REST API
+                                ▼
+                   ┌─────────────────────────┐
+                   │    Spring Boot Backend  │
+                   │        Java 21          │
+                   │                         │
+                   │ Authentication          │
+                   │ Banking Operations      │
+                   │ Fraud Management        │
+                   │ Role-Based Security     │
+                   └───────┬─────────┬───────┘
+                           │         │
+                ┌──────────┘         └──────────┐
+                ▼                               ▼
+      ┌──────────────────┐           ┌──────────────────┐
+      │   PostgreSQL     │           │   FastAPI ML     │
+      │    Database      │           │     Service      │
+      │                  │           │                  │
+      │ Users            │           │ Random Forest    │
+      │ Accounts         │           │ Risk Assessment  │
+      │ Transactions     │           │ SHAP Explain     │
+      │ Fraud Alerts     │           │                  │
+      └──────────────────┘           └──────────────────┘
 ```
 
-### Transaction Processing Flow
+### Transaction Fraud Assessment Flow
 
-1. A customer initiates a banking transaction.
-2. The backend validates the request and account details.
-3. The transaction is assessed by the fraud detection service.
-4. A risk score and decision are generated.
-5. The transaction follows the applicable processing or review workflow.
-6. Ledger entries are recorded for completed transactions.
-7. Suspicious transactions can be reviewed by fraud analysts.
-8. Dashboard analytics reflect the updated transaction and fraud data.
-
----
-
-## User Roles
-
-| Role | Responsibilities |
-|---|---|
-| CUSTOMER | Manage accounts, beneficiaries, and banking transactions. |
-| FRAUD_ANALYST | Monitor suspicious transactions and investigate fraud alerts. |
-| ADMIN | Access administrative and fraud monitoring functionality. |
+1. A customer initiates a transaction.
+2. The Spring Boot backend validates the transaction.
+3. Transaction information is sent to the ML service.
+4. The Random Forest model evaluates the transaction.
+5. The ML service returns a fraud risk score.
+6. SHAP generates feature-level explanations.
+7. The backend processes the assessment and applicable fraud rules.
+8. Suspicious transactions can generate alerts for analyst review.
+9. Fraud analysts investigate and take appropriate actions.
 
 ---
 
-## Project Structure
+## 🛠️ Technology Stack
 
-The project is organized around separate frontend, backend, and machine learning components.
+| Category            | Technologies                 |
+| ------------------- | ---------------------------- |
+| Backend             | Java 21, Spring Boot         |
+| Security            | Spring Security, JWT, BCrypt |
+| Frontend            | React 19, TypeScript, Vite   |
+| UI                  | CSS, Lucide React            |
+| Charts              | Recharts                     |
+| HTTP Client         | Axios                        |
+| Database            | PostgreSQL                   |
+| Database Migration  | Flyway                       |
+| Machine Learning    | Python, Scikit-learn         |
+| ML API              | FastAPI                      |
+| Explainable AI      | SHAP                         |
+| Model Serialization | Joblib                       |
+| Containerization    | Docker                       |
+| Backend Build       | Maven                        |
+| Frontend Deployment | Render                       |
+| Backend Deployment  | Render                       |
+| Database Hosting    | Supabase                     |
+| Email Delivery      | Brevo                        |
+
+---
+
+## 📂 Project Structure
 
 ```text
 FinSentinel/
@@ -148,111 +310,166 @@ FinSentinel/
 ├── backend/
 │   ├── src/
 │   │   ├── main/
-│   │   │   ├── java/
+│   │   │   ├── java/com/finsentinel/
+│   │   │   │   ├── account/
+│   │   │   │   ├── admin/
+│   │   │   │   ├── auth/
+│   │   │   │   ├── config/
+│   │   │   │   ├── fraud/
+│   │   │   │   ├── transaction/
+│   │   │   │   └── user/
+│   │   │   │
 │   │   │   └── resources/
+│   │   │       ├── db/migration/
+│   │   │       └── application.properties
+│   │   │
 │   │   └── test/
+│   ├── Dockerfile
 │   └── pom.xml
 │
 ├── frontend/
 │   ├── src/
-│   ├── public/
-│   └── package.json
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── ...
+│   ├── package.json
+│   └── vite.config.ts
 │
 ├── ml-service/
-│   └── ...
+│   ├── app/
+│   │   └── main.py
+│   ├── models/
+│   │   └── fraud_model.joblib
+│   └── requirements.txt
 │
-├── README.md
-└── ...
+├── docker-compose.yml
+└── README.md
 ```
-
-*The structure above is a conceptual overview. Update directory names if they differ from the actual repository.*
 
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
-Follow these instructions to run the project locally.
+Follow these steps to run FinSentinel locally.
 
 ### Prerequisites
 
 Install the following:
 
 - Java 21 or later.
-- Maven.
 - Node.js and npm.
-- PostgreSQL 17 or Docker.
-- Python, if running the machine learning service locally.
+- Python 3.10 or later.
+- PostgreSQL or Docker Desktop.
 - Git.
 
 ### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/anurag-2705/FinSentinel.git
+
 cd FinSentinel
 ```
 
-### 2. Configure the Database
+### 2. Start PostgreSQL
 
-Start PostgreSQL using Docker:
+If Docker Compose is configured:
 
 ```bash
-docker run --name finsentinel-postgres \
-  -e POSTGRES_DB=finsentinel \
-  -e POSTGRES_USER=postgres \
-  -e POSTGRES_PASSWORD=your_password \
-  -p 5432:5432 \
-  -d postgres:17
+docker compose up -d
 ```
 
-Configure the backend database connection using your local PostgreSQL credentials.
+Make sure PostgreSQL is running before starting the backend.
 
-### 3. Configure Environment Variables
+### 3. Configure Backend
 
-Set the required environment variables in your backend deployment or local environment.
-
-Example:
-
-```env
-JWT_SECRET=your_secure_secret
-```
-
-Also configure the database connection, machine learning service URL, and email provider credentials if those integrations are enabled.
-
-**Security note:** Never commit actual passwords, JWT secrets, API keys, or production credentials to GitHub.
-
-### 4. Run the Backend
-
-Open a terminal:
+Navigate to the backend:
 
 ```bash
 cd backend
 ```
 
-Build the project:
+Configure the required database and application environment variables in your local environment.
 
-```bash
-mvn clean install
+The production configuration uses environment-based settings for:
+
+- Database URL.
+- Database username.
+- Database password.
+- JWT secret.
+- Verification URL.
+- ML service URL.
+- Allowed CORS origins.
+
+Never commit actual credentials or API keys.
+
+### 4. Run Spring Boot Backend
+
+On Windows:
+
+```powershell
+.\mvnw.cmd spring-boot:run
 ```
 
-Start the Spring Boot application:
+On Linux/macOS:
 
 ```bash
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
 
-The backend is configured to run on:
+Backend runs on:
 
 ```text
 http://localhost:8080
 ```
 
-Health check:
+### 5. Run the ML Service
 
-```text
-http://localhost:8080/actuator/health
+Open another terminal:
+
+```bash
+cd ml-service
 ```
 
-### 5. Run the Frontend
+Create and activate a Python virtual environment:
+
+```bash
+python -m venv venv
+```
+
+Windows:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Start the FastAPI service:
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
+```
+
+ML service:
+
+```text
+http://localhost:8001
+```
+
+FastAPI documentation:
+
+```text
+http://localhost:8001/docs
+```
+
+Ensure the trained model file is available at the expected model path.
+
+### 6. Run React Frontend
 
 Open another terminal:
 
@@ -272,58 +489,64 @@ Start the development server:
 npm run dev
 ```
 
-Open the local URL displayed by Vite in your terminal.
+Frontend:
 
-### 6. Run the Machine Learning Service
-
-The machine learning component is designed to communicate with the backend through a service endpoint.
-
-Configure the ML service URL in the backend environment and start the ML service using its own project dependencies and startup instructions.
-
----
-
-## Database & Transaction Integrity
-
-FinSentinel uses PostgreSQL for persistent banking and fraud monitoring data.
-
-Important database concepts include:
-
-- Relational database design.
-- Account and beneficiary relationships.
-- Transaction records and status tracking.
-- Double-entry bookkeeping.
-- Database migrations.
-- Transaction integrity constraints.
-- Duplicate ledger-entry prevention.
-
-For completed financial transactions, the ledger follows the double-entry accounting principle:
-
-**Total Debits = Total Credits**
-
-This helps maintain consistency in financial records.
-
----
-
-## Testing
-
-The backend includes automated tests for important application functionality.
-
-Areas covered include:
-
-- Authentication and authorization.
-- Transaction processing.
-- Fraud detection workflows.
-- Ledger entry creation.
-- Financial transaction integrity.
-- Backend service logic.
-
-Run the backend test suite:
-
-```bash
-mvn test
+```text
+http://localhost:5173
 ```
 
-Build the frontend:
+---
+
+## 🔑 Environment Configuration
+
+Configure secrets through environment variables rather than hardcoding them.
+
+### Backend
+
+| Variable                 | Purpose                   |
+| ------------------------ | ------------------------- |
+| `SPRING_PROFILES_ACTIVE` | Application profile       |
+| `DB_URL`                 | PostgreSQL connection URL |
+| `DB_USERNAME`            | Database username         |
+| `DB_PASSWORD`            | Database password         |
+| `JWT_SECRET`             | JWT signing secret        |
+| `VERIFICATION_BASE_URL`  | Email verification URL    |
+| `ML_SERVICE_URL`         | FastAPI service URL       |
+| `CORS_ALLOWED_ORIGINS`   | Allowed frontend origins  |
+
+### ML Service
+
+Configure the model path and other required settings according to the ML service implementation.
+
+### Email Service
+
+Brevo transactional email delivery requires:
+
+- A valid Brevo API key.
+- A verified sender address.
+- Correct email verification configuration.
+
+Do not publish API keys, database credentials, JWT secrets, or other sensitive values.
+
+---
+
+## 🧪 Testing
+
+### Backend Tests
+
+From the backend directory:
+
+```powershell
+.\mvnw.cmd test
+```
+
+### Frontend Lint
+
+```bash
+npm run lint
+```
+
+### Frontend Production Build
 
 ```bash
 npm run build
@@ -331,69 +554,67 @@ npm run build
 
 ---
 
-## Security Considerations
+## ☁️ Deployment
 
-Security is an important part of FinSentinel's design.
+FinSentinel is deployed using:
 
-Implemented security-related mechanisms include:
+| Component           | Hosting                         |
+| ------------------- | ------------------------------- |
+| React Frontend      | Render Static Site              |
+| Spring Boot Backend | Render Web Service              |
+| PostgreSQL          | Supabase                        |
+| ML Service          | Configurable FastAPI deployment |
 
-- JWT authentication.
+Production configuration uses environment variables to separate deployment settings from application source code.
+
+---
+
+## 🔒 Security Considerations
+
+Security is an important part of FinSentinel's architecture.
+
+Implemented security features include:
+
 - BCrypt password hashing.
-- Role-based access control.
-- Protected backend endpoints.
+- JWT-based authentication.
 - Refresh token management.
-- Environment-based secret configuration.
-- Database constraints for transaction integrity.
+- Revoked access token tracking.
+- Role-based authorization.
+- Email verification.
+- Account suspension and reactivation.
+- Environment-based secret management.
+- CORS configuration.
 
-**Disclaimer:** FinSentinel is an educational and demonstration project. It is not a certified banking system and should not be used to process real customer funds or make production financial decisions.
+**Important:** FinSentinel is an educational demonstration project and has not been certified for real-world financial transactions or production banking compliance.
 
 ---
 
-## Future Improvements
+## 🔮 Future Enhancements
 
-Potential areas for further development include:
+Potential improvements include:
 
-- Real-time fraud alerts using WebSockets.
 - Advanced fraud detection models.
-- Expanded model evaluation using precision, recall, and F1-score.
-- Enhanced fraud prediction explainability.
-- Centralized application monitoring.
-- Structured logging and alerting.
-- Automated CI/CD pipelines.
-- Expanded integration and security testing.
-- API documentation using Swagger/OpenAPI.
+- Model retraining pipelines.
+- Real-time transaction monitoring.
+- Kafka-based transaction event processing.
+- Redis caching.
+- Advanced anomaly detection.
+- Improved fraud investigation workflows.
+- Automated fraud notification system.
+- Model performance monitoring.
+- CI/CD automation.
+- Comprehensive integration and security testing.
 
 ---
 
-## Why FinSentinel?
-
-FinSentinel brings together several important software engineering concepts in one project:
-
-- Full-stack application development.
-- Java and Spring Boot backend engineering.
-- Secure authentication and authorization.
-- Relational database design.
-- Financial transaction processing.
-- Double-entry accounting.
-- Machine learning integration.
-- Fraud analytics and monitoring.
-- Software testing and deployment.
-
-The goal is to demonstrate how modern backend engineering and machine learning can work together to build a more intelligent financial monitoring platform.
-
----
-
-## Author
+## 👨‍💻 Author
 
 **Anurag Bhardwaj**
 
-B.Tech – Computer Science & Engineering (AI & ML)
+B.Tech — Computer Science & Engineering (AI & ML)
 
 Heritage Institute of Technology, Kolkata
 
-- GitHub: [@anurag-2705](https://github.com/anurag-2705)
-- Project: [FinSentinel](https://github.com/anurag-2705/FinSentinel)
-
----
-
-⭐ If you find this project interesting, consider giving the repository a star!
+- GitHub: [https://github.com/anurag-2705](https://github.com/anurag-2705)
+- Project: [https://github.com/anurag-2705/FinSentinel](https://github.com/anurag-2705/FinSentinel)
+- Live Application: [https://finsentinel-frontend.onrender.com](https://finsentinel-frontend.onrender.com)
