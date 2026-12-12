@@ -1,13 +1,5 @@
 # 🛡️ FinSentinel — Intelligent Banking & AI-Powered Fraud Detection
 
-\<p align="center">   \<strong>A secure digital banking platform with intelligent fraud detection, real-time risk assessment, and analyst-driven fraud monitoring.\</strong> \</p>
-
-\<p align="center">   \<a href="[https://finsentinel-frontend.onrender.com](https://finsentinel-frontend.onrender.com)">Live Demo\</a> •   \<a href="[https://github.com/anurag-2705/FinSentinel](https://github.com/anurag-2705/FinSentinel)">GitHub Repository\</a> \</p>
-
-\<p align="center">   \<img src="[https://img.shields.io/badge/Java-21-orange?logo=openjdk](https://img.shields.io/badge/Java-21-orange?logo=openjdk)" />   \<img src="[https://img.shields.io/badge/Spring%20Boot-Backend-6DB33F?logo=springboot](https://img.shields.io/badge/Spring%20Boot-Backend-6DB33F?logo=springboot)" />   \<img src="[https://img.shields.io/badge/React-19-61DAFB?logo=react](https://img.shields.io/badge/React-19-61DAFB?logo=react)" />   \<img src="[https://img.shields.io/badge/Python-FastAPI-009688?logo=fastapi](https://img.shields.io/badge/Python-FastAPI-009688?logo=fastapi)" />   \<img src="[https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql)" />   \<img src="[https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker)" /> \</p>
-
----
-
 ## 🌐 Live Application
 
 **Frontend:** [https://finsentinel-frontend.onrender.com](https://finsentinel-frontend.onrender.com)
