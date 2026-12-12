@@ -2,6 +2,7 @@ package com.finsentinel.user.controller;
 
 import com.finsentinel.user.dto.LogoutResponse;
 
+import com.finsentinel.user.dto.ResendVerificationRequest;
 import com.finsentinel.user.dto.RegisterRequest;
 import com.finsentinel.user.dto.UserResponse;
 import com.finsentinel.user.dto.LoginRequest;
@@ -109,6 +110,16 @@ public ResponseEntity<LogoutResponse> logout(
 
     return ResponseEntity.ok(
             new LogoutResponse("Logout successful")
+    );
+}
+@PostMapping("/resend-verification")
+public ResponseEntity<String> resendVerification(
+        @Valid @RequestBody ResendVerificationRequest request
+) {
+    emailVerificationService.resendVerificationEmail(request.email());
+
+    return ResponseEntity.ok(
+            "If the account requires verification, a verification email will be sent."
     );
 }
 }

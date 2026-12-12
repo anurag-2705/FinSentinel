@@ -1,3 +1,4 @@
+
 import { useState, type FormEvent } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import api from './services/api'
@@ -19,6 +20,7 @@ function Login({ onLogin }: LoginProps) {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
+  // LOGIN
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
@@ -61,6 +63,44 @@ function Login({ onLogin }: LoginProps) {
     }
   }
 
+  // RESEND VERIFICATION EMAIL
+  const handleResendVerification = async () => {
+    if (!email.trim()) {
+      setError('Please enter your email address first.')
+      return
+    }
+
+    try {
+      setLoading(true)
+      setError('')
+      setSuccess('')
+
+      const response = await api.post(
+        '/api/v1/auth/resend-verification',
+        { email: email.trim() }
+      )
+
+      setSuccess(
+        response.data ||
+          'If your account requires verification, a verification email will be sent.'
+      )
+    } catch (err) {
+      console.error('Resend verification error:', err)
+
+      const message = (
+        err as { response?: { data?: { message?: string } } }
+      )?.response?.data?.message
+
+      setError(
+        message ||
+          'Unable to resend verification email. Please try again.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // REGISTER
   const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
@@ -93,12 +133,16 @@ function Login({ onLogin }: LoginProps) {
         err as { response?: { data?: { message?: string } } }
       )?.response?.data?.message
 
-      setError(message || 'Registration failed. Please check your details and try again.')
+      setError(
+        message ||
+          'Registration failed. Please check your details and try again.'
+      )
     } finally {
       setLoading(false)
     }
   }
 
+  // SWITCH LOGIN / REGISTER
   const switchMode = (newMode: 'login' | 'register') => {
     setMode(newMode)
     setError('')
@@ -127,6 +171,7 @@ function Login({ onLogin }: LoginProps) {
           color: 'white',
         }}
       >
+        {/* BRAND */}
         <div style={{ textAlign: 'center', marginBottom: '25px' }}>
           <ShieldCheck size={45} />
           <h2>FinSentinel</h2>
@@ -137,6 +182,7 @@ function Login({ onLogin }: LoginProps) {
           {mode === 'login' ? 'Sign In' : 'Create New Account'}
         </h3>
 
+        {/* REGISTRATION FIELDS */}
         {mode === 'register' && (
           <>
             <label>First Name</label>
@@ -163,6 +209,7 @@ function Login({ onLogin }: LoginProps) {
           </>
         )}
 
+        {/* EMAIL */}
         <label>Email Address</label>
         <input
           type="email"
@@ -174,6 +221,7 @@ function Login({ onLogin }: LoginProps) {
           style={inputStyle}
         />
 
+        {/* PHONE */}
         {mode === 'register' && (
           <>
             <label>Phone Number (Optional)</label>
@@ -188,6 +236,7 @@ function Login({ onLogin }: LoginProps) {
           </>
         )}
 
+        {/* PASSWORD */}
         <label>Password</label>
         <input
           type="password"
@@ -201,26 +250,48 @@ function Login({ onLogin }: LoginProps) {
           required
           minLength={mode === 'register' ? 12 : undefined}
           maxLength={72}
-          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          autoComplete={
+            mode === 'login' ? 'current-password' : 'new-password'
+          }
           style={inputStyle}
         />
 
+        {/* ERROR MESSAGE */}
         {error && (
-          <p style={{ color: '#f87171' }} role="alert">
+          <p
+            style={{
+              color: '#f87171',
+              fontSize: '14px',
+              lineHeight: '1.5',
+            }}
+            role="alert"
+          >
             {error}
           </p>
         )}
 
+        {/* SUCCESS MESSAGE */}
         {success && (
-          <p style={{ color: '#4ade80' }} role="status">
+          <p
+            style={{
+              color: '#4ade80',
+              fontSize: '14px',
+              lineHeight: '1.5',
+            }}
+            role="status"
+          >
             {success}
           </p>
         )}
 
+        {/* SUBMIT */}
         <button
           type="submit"
           disabled={loading}
-          style={buttonStyle}
+          style={{
+            ...buttonStyle,
+            opacity: loading ? 0.7 : 1,
+          }}
         >
           {loading
             ? 'Please wait...'
@@ -229,6 +300,26 @@ function Login({ onLogin }: LoginProps) {
               : 'Create Account'}
         </button>
 
+        {/* RESEND VERIFICATION */}
+        {mode === 'login' && (
+          <button
+            type="button"
+            onClick={handleResendVerification}
+            disabled={loading}
+            style={{
+              ...buttonStyle,
+              background: 'transparent',
+              border: '1px solid #475569',
+              color: '#93c5fd',
+              marginTop: '10px',
+              opacity: loading ? 0.7 : 1,
+            }}
+          >
+            Resend Verification Email
+          </button>
+        )}
+
+        {/* MODE SWITCH */}
         <p style={{ textAlign: 'center', marginTop: '22px' }}>
           {mode === 'login'
             ? "Don't have an account?"
@@ -240,6 +331,7 @@ function Login({ onLogin }: LoginProps) {
           onClick={() =>
             switchMode(mode === 'login' ? 'register' : 'login')
           }
+          disabled={loading}
           style={{
             ...buttonStyle,
             background: 'transparent',
@@ -255,6 +347,7 @@ function Login({ onLogin }: LoginProps) {
   )
 }
 
+// INPUT STYLING
 const inputStyle: React.CSSProperties = {
   display: 'block',
   width: '100%',
@@ -267,6 +360,7 @@ const inputStyle: React.CSSProperties = {
   color: 'white',
 }
 
+// BUTTON STYLING
 const buttonStyle: React.CSSProperties = {
   width: '100%',
   padding: '12px',

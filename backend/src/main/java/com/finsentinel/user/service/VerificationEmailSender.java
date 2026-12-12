@@ -1,6 +1,7 @@
-package com.finsentinel.user.service;
+﻿package com.finsentinel.user.service;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -15,6 +16,7 @@ public class VerificationEmailSender {
     private final String fromEmail;
     private final String apiKey;
     private final RestClient restClient;
+    private final boolean production;
 
     public VerificationEmailSender(
             @Value("${app.security.verification-base-url}")
@@ -23,26 +25,41 @@ public class VerificationEmailSender {
             @Value("${spring.mail.username:}")
             String fromEmail,
 
-            @Value("${BREVO_API_KEY}")
-            String apiKey
+            @Value("${BREVO_API_KEY:}")
+            String apiKey,
+
+            Environment environment
     ) {
         this.verificationBaseUrl = verificationBaseUrl;
-        System.out.println("Verification Base URL: " + verificationBaseUrl);
         this.fromEmail = fromEmail;
         this.apiKey = apiKey;
+        this.production = environment.matchesProfiles("prod");
         this.restClient = RestClient.create();
     }
 
     public void sendVerificationEmail(String email, String token) {
 
-        String verificationLink =
-                verificationBaseUrl + "?token=" + token;
+        if (apiKey == null || apiKey.isBlank()) {
+            if (production) {
+                throw new IllegalStateException(
+                        "Brevo API key is not configured."
+                );
+            }
+
+            System.out.println(
+                    "Brevo API key not configured. Skipping email in non-production environment."
+            );
+            return;
+        }
 
         if (fromEmail == null || fromEmail.isBlank()) {
             throw new IllegalStateException(
                     "Verification sender email is not configured."
             );
         }
+
+        String verificationLink =
+                verificationBaseUrl + "?token=" + token;
 
         Map<String, Object> requestBody = Map.of(
                 "sender", Map.of(

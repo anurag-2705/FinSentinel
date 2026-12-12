@@ -1,5 +1,8 @@
 package com.finsentinel.user.service;
 
+import java.util.Locale;
+import com.finsentinel.user.repository.UserRepository;
+
 import com.finsentinel.user.entity.AppUser;
 import com.finsentinel.user.entity.EmailVerificationToken;
 import com.finsentinel.user.entity.UserStatus;
@@ -23,39 +26,73 @@ public class EmailVerificationService {
     private final EmailVerificationTokenRepository tokenRepository;
     private final UserRepository userRepository;
 
+    private final VerificationEmailSender verificationEmailSender;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public EmailVerificationService(
-            EmailVerificationTokenRepository tokenRepository,
-            UserRepository userRepository
-    ) {
-        this.tokenRepository = tokenRepository;
-        this.userRepository = userRepository;
-    }
+        EmailVerificationTokenRepository tokenRepository,
+        UserRepository userRepository,
+        VerificationEmailSender verificationEmailSender
+) {
+    this.tokenRepository = tokenRepository;
+    this.userRepository = userRepository;
+    this.verificationEmailSender = verificationEmailSender;
+}
 
     @Transactional
-    public String createVerificationToken(AppUser user) {
+public String createVerificationToken(AppUser user) {
 
-        byte[] randomBytes = new byte[32];
-        secureRandom.nextBytes(randomBytes);
+    // Invalidate previous unused tokens
+    tokenRepository.findAllByUserAndUsedAtIsNull(user)
+            .forEach(token -> {
+                token.setUsedAt(Instant.now());
+                tokenRepository.save(token);
+            });
 
-        String rawToken = Base64.getUrlEncoder()
-                .withoutPadding()
-                .encodeToString(randomBytes);
+    byte[] randomBytes = new byte[32];
+    secureRandom.nextBytes(randomBytes);
 
-        EmailVerificationToken verificationToken =
-                new EmailVerificationToken();
+    String rawToken = Base64.getUrlEncoder()
+            .withoutPadding()
+            .encodeToString(randomBytes);
 
-        verificationToken.setUser(user);
-        verificationToken.setTokenHash(hashToken(rawToken));
-        verificationToken.setExpiresAt(
-                Instant.now().plus(15, ChronoUnit.MINUTES)
+    EmailVerificationToken verificationToken =
+            new EmailVerificationToken();
+
+    verificationToken.setUser(user);
+    verificationToken.setTokenHash(hashToken(rawToken));
+    verificationToken.setExpiresAt(
+            Instant.now().plus(24, ChronoUnit.HOURS)
+    );
+
+    tokenRepository.save(verificationToken);
+
+    return rawToken;
+}
+
+@Transactional
+public void resendVerificationEmail(String email) {
+
+    String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+
+    AppUser user = userRepository.findByEmailIgnoreCase(normalizedEmail)
+            .orElseThrow(() -> new IllegalArgumentException(
+                    "Unable to process verification request"
+            ));
+
+    if (user.getStatus() != UserStatus.PENDING_VERIFICATION) {
+        throw new IllegalArgumentException(
+                "Account does not require email verification"
         );
-
-        tokenRepository.save(verificationToken);
-
-        return rawToken;
     }
+
+    String newToken = createVerificationToken(user);
+
+    verificationEmailSender.sendVerificationEmail(
+            user.getEmail(),
+            newToken
+    );
+}
 
     @Transactional
     public void verifyEmail(String rawToken) {
